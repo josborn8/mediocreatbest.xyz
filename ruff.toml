@@ -1,0 +1,20 @@
+[lint]
+select = ["ALL"]
+ignore = [
+    "ANN",     # annotations (excessive for Django)
+    "A003",    # builtins shadowing
+    "C901",    # complexity
+    "D",       # docstrings
+    "E501",    # line too long (conflicts with formatter)
+    "RUF001",  # ambiguous unicode
+]
+
+[format]
+quote-style = "single"
+line-length = 88
+
+[lint.isort]
+known-first-party = ["mabxyz", "mabxyz_usr", "mabxyz_grd"]
+
+[lint.pydocstyle]
+convention = "google"

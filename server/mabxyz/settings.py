@@ -1,0 +1,115 @@
+"""Django settings for mabxyz project."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+_REQUIRED_ENV_VARS = [
+    'MABXYZ_SECRET_KEY',
+    'MABXYZ_DB_NAME',
+    'MABXYZ_DB_USER',
+    'MABXYZ_DB_PASS',
+    'MABXYZ_DB_PORT',
+]
+_missing = [var for var in _REQUIRED_ENV_VARS if var not in os.environ]
+if _missing:
+    msg = f'Missing required environment variables: {", ".join(_missing)}'
+    raise RuntimeError(msg)
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = BASE_DIR / 'data'
+
+DEBUG = os.getenv('MABXYZ_DEV_MODE', '') == 'true'
+SECRET_KEY = os.environ['MABXYZ_SECRET_KEY']
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('MABXYZ_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('MABXYZ_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+AUTH_USER_MODEL = 'mabxyz_usr.User'
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'mabxyz_usr',
+    'mabxyz_grd',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+ROOT_URLCONF = 'mabxyz.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'mabxyz.wsgi.application'
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ['MABXYZ_DB_NAME'],
+        'USER': os.environ['MABXYZ_DB_USER'],
+        'PASSWORD': os.environ['MABXYZ_DB_PASS'],
+        'HOST': os.environ.get('MABXYZ_DB_HOST', 'localhost'),
+        'PORT': os.environ['MABXYZ_DB_PORT'],
+    }
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+]
+
+LANGUAGE_CODE = 'en-us'
+TIME_ZONE = 'UTC'
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = '/static/'
+STATIC_ROOT = DATA_DIR / 'static'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = DATA_DIR / 'media'
