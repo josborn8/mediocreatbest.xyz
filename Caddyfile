@@ -1,17 +1,20 @@
-whych.is.mediocreatbest.xyz {
+whyhc.is.mediocreatbest.xyz {
 	reverse_proxy 127.0.0.1:35603
+}
+http://whyhc.is.mediocreatbest.xyz {
+	redir https://whyhc.is.mediocreatbest.xyz{uri} permanent
+}
+
+whych.is.mediocreatbest.xyz {
+	redir https://whyhc.is.mediocreatbest.xyz{uri} permanent
+}
+http://whych.is.mediocreatbest.xyz {
+	redir https://whych.is.mediocreatbest.xyz{uri} permanent
 }
 
 mediocreatbest.xyz {
-	reverse_proxy django:8000
+	reverse_proxy 127.0.0.1:8000
 }
-
-# Redirect HTTP to HTTPS
 http://mediocreatbest.xyz {
 	redir https://mediocreatbest.xyz{uri} permanent
-}
-
-# Redirect HTTP to HTTPS for whych.is
-http://whych.is.mediocreatbest.xyz {
-	redir https://whych.is.mediocreatbest.xyz{uri} permanent
 }
