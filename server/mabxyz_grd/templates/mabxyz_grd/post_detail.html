@@ -29,8 +29,9 @@
         <br>
         Created: {{ post.created|date:"Y-m-d" }} | Updated: {{ post.updated|date:"Y-m-d" }}
     </div>
+    {% load markdown_rendering %}
     <div class="post-body">
-        {{ post.body|linebreaks }}
+        {{ post.body|markdown }}
     </div>
 </body>
 </html>
