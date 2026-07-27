@@ -38,12 +38,14 @@ CSRF_TRUSTED_ORIGINS = [
 AUTH_USER_MODEL = 'mabxyz_usr.User'
 
 INSTALLED_APPS = [
+    'oauth2_provider',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'mabxyz',
     'mabxyz_usr',
     'mabxyz_grd',
 ]
@@ -59,6 +61,22 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'mabxyz.urls'
+
+LOGIN_URL = '/admin/login/'
+
+# OAuth 2.0 — tell oauth2_provider where the authorization server lives
+OAUTH2_PROVIDER = {
+    "OIDC_ISS_ENDPOINT": "https://mediocreatbest.xyz/o",
+    "OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS": [
+        "https://mediocreatbest.xyz/o",
+    ],
+    # Enable Dynamic Client Registration so Claude can register itself
+    "DCR_ENABLED": True,
+    # Allow unauthenticated DCR (Claude's MCP client registers before auth)
+    "DCR_REGISTRATION_PERMISSION_CLASSES": (
+        "oauth2_provider.dcr.AllowAllDCRPermission",
+    ),
+}
 
 TEMPLATES = [
     {
