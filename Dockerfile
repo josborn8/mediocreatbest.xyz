@@ -3,7 +3,7 @@ WORKDIR /app
 
 # Install Node.js for MCP stdio servers (npx)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    nodejs npm \
+    nodejs npm curl \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip install uv
