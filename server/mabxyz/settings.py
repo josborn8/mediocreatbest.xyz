@@ -35,6 +35,14 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# Behind a TLS-terminating proxy (Caddy), the request reaches Django over
+# plain HTTP. Without this, request.is_secure() is False, so Django compares
+# the browser's https:// Origin against an http:// target and rejects POSTs
+# (admin login, OAuth2 flows). Caddy must be configured to set the
+# X-Forwarded-Proto header (see Caddyfile).
+if os.getenv('MABXYZ_BEHIND_PROXY', '') == 'true':
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 AUTH_USER_MODEL = 'mabxyz_usr.User'
 
 INSTALLED_APPS = [
@@ -105,6 +113,20 @@ DATABASES = {
         'PORT': os.environ['MABXYZ_DB_PORT'],
     }
 }
+
+# psycopg connection pool, shared by every request thread in the process.
+# Under ASGI (hypercorn) each request's sync view runs in a fresh thread
+# that is destroyed at request end, so without a pool every request opens
+# a fresh DB connection that is never reused. Budget max_size against the
+# DB's connection cap.
+_DB_POOL_MAX_SIZE = int(os.getenv('MABXYZ_DB_POOL_MAX_SIZE', '0'))
+if _DB_POOL_MAX_SIZE:
+    DATABASES['default']['OPTIONS'] = {
+        'pool': {
+            'min_size': int(os.getenv('MABXYZ_DB_POOL_MIN_SIZE', '2')),
+            'max_size': _DB_POOL_MAX_SIZE,
+        },
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {
