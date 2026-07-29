@@ -78,6 +78,10 @@ OAUTH2_PROVIDER = {
     "OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS": [
         "https://mediocreatbest.xyz/o",
     ],
+    # Require PKCE for all authorization code flows (prevents interception
+    # attacks where an attacker who steals the authorization code could
+    # exchange it for a token without a code verifier).
+    "PKCE_REQUIRED": True,
     # Enable Dynamic Client Registration so Claude can register itself
     "DCR_ENABLED": True,
     # Allow unauthenticated DCR (Claude's MCP client registers before auth)
