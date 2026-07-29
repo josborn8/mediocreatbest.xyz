@@ -43,6 +43,12 @@ CSRF_TRUSTED_ORIGINS = [
 if os.getenv('MABXYZ_BEHIND_PROXY', '') == 'true':
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# Force secure cookies in production (behind Caddy TLS termination).
+# In dev mode (DEBUG=True), allow plain HTTP so local development works.
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 AUTH_USER_MODEL = 'mabxyz_usr.User'
 
 INSTALLED_APPS = [
