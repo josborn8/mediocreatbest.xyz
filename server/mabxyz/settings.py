@@ -48,6 +48,7 @@ if os.getenv('MABXYZ_BEHIND_PROXY', '') == 'true':
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 86400  # 1 day
 
 AUTH_USER_MODEL = 'mabxyz_usr.User'
 

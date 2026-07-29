@@ -1,19 +1,15 @@
-whyhc.is.mediocreatbest.xyz {
-	reverse_proxy 127.0.0.1:35603
-}
-http://whyhc.is.mediocreatbest.xyz {
-	redir https://whyhc.is.mediocreatbest.xyz{uri} permanent
-}
-
-whych.is.mediocreatbest.xyz {
-	redir https://whyhc.is.mediocreatbest.xyz{uri} permanent
-}
-http://whych.is.mediocreatbest.xyz {
-	redir https://whych.is.mediocreatbest.xyz{uri} permanent
+(security_headers) {
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	}
 }
 
 mediocreatbest.xyz {
-	reverse_proxy 127.0.0.1:8000
+	import security_headers
+	reverse_proxy django:8000
 }
 http://mediocreatbest.xyz {
 	redir https://mediocreatbest.xyz{uri} permanent
