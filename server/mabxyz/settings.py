@@ -94,6 +94,10 @@ OAUTH2_PROVIDER = {
     "DCR_REGISTRATION_PERMISSION_CLASSES": (
         "mabxyz.dcr_permissions.RestrictedDCRPermission",
     ),
+    # Token security: short-lived access tokens, 24hr refresh with rotation
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 3600,       # 1 hour
+    "REFRESH_TOKEN_EXPIRE_SECONDS": 86400,     # 24 hours
+    "ROTATE_REFRESH_TOKEN": True,              # rotate on each refresh
 }
 
 TEMPLATES = [
