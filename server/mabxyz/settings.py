@@ -82,7 +82,7 @@ OAUTH2_PROVIDER = {
     "DCR_ENABLED": True,
     # Allow unauthenticated DCR (Claude's MCP client registers before auth)
     "DCR_REGISTRATION_PERMISSION_CLASSES": (
-        "oauth2_provider.dcr.AllowAllDCRPermission",
+        "mabxyz.dcr_permissions.RestrictedDCRPermission",
     ),
 }
 
