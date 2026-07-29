@@ -10,6 +10,10 @@ RUN pip install uv
 COPY . .
 RUN uv pip install --system -e .
 
+# Pre-install MCP filesystem server — pinned version with lockfile integrity
+COPY package.json package-lock.json ./
+RUN npm ci --production && npm cache clean --force
+
 # Drop root privileges. This is a defense-in-depth measure:
 # if an attacker achieves code execution (npm supply chain, MCP
 # exploit, etc.), they are limited to the appuser account rather
