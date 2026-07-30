@@ -53,13 +53,16 @@ if not DEBUG:
 AUTH_USER_MODEL = 'mabxyz_usr.User'
 
 INSTALLED_APPS = [
-    'oauth2_provider',
+    # Django apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Third-party apps
+    'oauth2_provider',
+    # Local apps
     'mabxyz',
     'mabxyz_usr',
     'mabxyz_grd',
