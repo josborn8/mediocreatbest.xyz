@@ -17,7 +17,7 @@ class _BaseMcpWrapper(StdioMcpWrapper):
 
     Inheriting from this instead of ``StdioMcpWrapper`` ensures that secrets
     such as ``MABXYZ_SECRET_KEY`` and ``MABXYZ_DB_PASS`` are *not* leaked to
-    third-party Node.js code."""
+    third-party Node.js code.
     """
 
     def get_env(self) -> dict[str, str]:
