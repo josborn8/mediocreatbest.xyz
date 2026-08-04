@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "django<7",
     "markdown>=3.7",
-    "psycopg[binary]>=3.2",
+    "psycopg[binary,pool]>=3.2",
     "hypercorn>=0.18",
     "django-mcp-wrapper>=0.1",
     "django-oauth-toolkit>=3.4",
