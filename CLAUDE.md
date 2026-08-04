@@ -16,10 +16,31 @@ Streamable HTTP with OAuth 2.0.
 ```sh
 docker compose up --build -d          # start all services
 docker compose exec django python manage.py migrate
+docker compose exec django python manage.py enroll_admin_otp --user <you>
 ```
 
 The Django server listens on `:8000`; Caddy reverse-proxies
 `mediocreatbest.xyz` → `:8000`.
+
+### Admin login hardening
+
+The `/admin/login/` view fronts both the Django admin and the OAuth
+authorization flow, so it is protected two ways:
+
+- **Brute-force lockout** (`django-axes`): a client is locked out after 5
+  failed logins, keyed on the real client IP (the last `X-Forwarded-For` hop
+  behind Caddy — see `server/mabxyz/client_ip.py`) and username, with a 1-hour
+  cool-off. Clear a lockout with `manage.py axes_reset`.
+- **MFA** (`django-otp`): the admin is served by `OTPAdminSite`, so a verified
+  TOTP device is required to load any admin page. **Enroll a device before
+  relying on MFA** — until you do, the admin is inaccessible:
+
+  ```sh
+  docker compose exec django python manage.py enroll_admin_otp --user <you>
+  ```
+
+  Scan the printed `otpauth://` URL into an authenticator app and keep the
+  one-time backup tokens somewhere safe.
 
 ## MCP endpoints
 

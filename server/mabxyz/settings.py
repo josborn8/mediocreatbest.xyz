@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 _REQUIRED_ENV_VARS = [
@@ -62,6 +63,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Third-party apps
     'oauth2_provider',
+    'django_otp',
+    'django_otp.plugins.otp_totp',
+    'django_otp.plugins.otp_static',
+    'axes',
     # Local apps
     'mabxyz',
     'mabxyz_usr',
@@ -74,13 +79,46 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # OTPMiddleware sets request.user.is_verified(); must follow auth.
+    'django_otp.middleware.OTPMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # AxesMiddleware handles lockout responses; must be last.
+    'axes.middleware.AxesMiddleware',
+]
+
+# django-axes brute-force protection. AxesStandaloneBackend must come first so
+# a locked-out attempt raises before the credentials are ever checked; the
+# normal ModelBackend still performs authentication.
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
 ]
 
 ROOT_URLCONF = 'mabxyz.urls'
 
 LOGIN_URL = '/admin/login/'
+
+# --- django-axes: brute-force lockout on the login endpoint ---
+# /admin/login/ is the single human gate: it fronts both the Django admin and
+# the OAuth authorization (LOGIN_URL) flow, so throttling it protects the whole
+# MCP surface. Lock a given (client IP, username) pair after AXES_FAILURE_LIMIT
+# failures; a correct login and the cool-off both clear the counter.
+AXES_FAILURE_LIMIT = 5
+AXES_LOCKOUT_PARAMETERS = [['ip_address', 'username']]
+AXES_COOLOFF_TIME = timedelta(hours=1)
+AXES_RESET_ON_SUCCESS = True
+# Resolve the client IP from the last X-Forwarded-For hop when behind Caddy, so
+# lockouts key on the real client (not Caddy's address, which would lock every
+# user at once) and a spoofed header cannot scatter guesses to evade them. See
+# mabxyz.client_ip; it falls back to REMOTE_ADDR when not behind the proxy.
+AXES_CLIENT_IP_CALLABLE = 'mabxyz.client_ip.client_ip'
+
+# --- django-otp: TOTP multi-factor for the admin/OAuth login ---
+# Label shown in the operator's authenticator app. Enroll a device with
+# `manage.py enroll_admin_otp` before deploying, or the admin will be
+# inaccessible (a verified device is required to load any admin page).
+OTP_TOTP_ISSUER = 'mediocreatbest.xyz'
 
 # OAuth 2.0 — tell oauth2_provider where the authorization server lives
 OAUTH2_PROVIDER = {
