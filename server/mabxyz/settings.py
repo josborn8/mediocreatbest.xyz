@@ -82,6 +82,17 @@ ROOT_URLCONF = 'mabxyz.urls'
 
 LOGIN_URL = '/admin/login/'
 
+# Per-repository OAuth scopes. Each MCP endpoint requires its own scope, and an
+# Application is bound to exactly one repo's scope by name (see
+# mabxyz.scopes.PerApplicationMcpScopes and create_mcp_client), so a token
+# issued for one repo cannot read another.
+MCP_RESOURCE_SCOPES = {
+    'whyhc': 'mcp:whyhc',
+    'claimsagent-web': 'mcp:claimsagent-web',
+    'compass': 'mcp:compass',
+    'phobos': 'mcp:phobos',
+}
+
 # OAuth 2.0 — tell oauth2_provider where the authorization server lives
 OAUTH2_PROVIDER = {
     "OIDC_ISS_ENDPOINT": "https://mediocreatbest.xyz/o",
@@ -102,6 +113,13 @@ OAUTH2_PROVIDER = {
     "ACCESS_TOKEN_EXPIRE_SECONDS": 3600,       # 1 hour
     "REFRESH_TOKEN_EXPIRE_SECONDS": 86400,     # 24 hours
     "ROTATE_REFRESH_TOKEN": True,              # rotate on each refresh
+    # Only the per-repo MCP scopes exist, and each Application may be granted
+    # only its own (PerApplicationMcpScopes). No blanket default scope: a token
+    # gets exactly its client's repo scope even if the client requests none.
+    "SCOPES": {scope: f"Read the {repo} repository over MCP"
+               for repo, scope in MCP_RESOURCE_SCOPES.items()},
+    "DEFAULT_SCOPES": [],
+    "SCOPES_BACKEND_CLASS": "mabxyz.scopes.PerApplicationMcpScopes",
 }
 
 TEMPLATES = [

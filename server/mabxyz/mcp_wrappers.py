@@ -6,19 +6,30 @@ import os
 
 from django.conf import settings
 from django_mcp_wrapper import StdioMcpWrapper
-from django_mcp_wrapper.oauth import bearer_token_authenticate
+
+from .mcp_auth import require_mcp_token
 
 # Only these env vars are safe to pass to the MCP filesystem server.
 _ENV_WHITELIST = frozenset({"PATH", "HOME", "NODE_PATH"})
 
+_SERVER_PATH = (
+    "/app/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js"
+)
+
 
 class _BaseMcpWrapper(StdioMcpWrapper):
-    """MCP wrapper that only passes safe env vars to spawned subprocesses.
+    """Serve one repository's working tree over MCP, gated by a per-repo scope.
 
-    Inheriting from this instead of ``StdioMcpWrapper`` ensures that secrets
-    such as ``MABXYZ_SECRET_KEY`` and ``MABXYZ_DB_PASS`` are *not* leaked to
-    third-party Node.js code.
+    Subclasses set ``RESOURCE`` to the repo name (a key of
+    ``settings.MCP_RESOURCE_SCOPES``); that name selects both the directory the
+    filesystem server is pointed at and the OAuth scope a token must carry to
+    reach this endpoint. ``get_env`` only forwards safe env vars so secrets such
+    as ``MABXYZ_SECRET_KEY`` and ``MABXYZ_DB_PASS`` are never leaked to the
+    spawned Node.js process.
     """
+
+    command = "node"
+    RESOURCE: str = ""
 
     def get_env(self) -> dict[str, str]:
         env: dict[str, str] = {}
@@ -29,78 +40,32 @@ class _BaseMcpWrapper(StdioMcpWrapper):
             env.update(self.env)
         return env
 
+    def get_args(self):
+        return [_SERVER_PATH, str(settings.DATA_DIR / self.RESOURCE)]
+
+    def authenticate(self, request):
+        return require_mcp_token(request, settings.MCP_RESOURCE_SCOPES[self.RESOURCE])
+
 
 class WhyhcMcp(_BaseMcpWrapper):
     """MCP wrapper exposing the whyhc working tree via filesystem server."""
 
-    command = "node"
-    _SERVER_PATH = (
-        "/app/node_modules/@modelcontextprotocol"
-        "/server-filesystem/dist/index.js"
-    )
-
-    def get_args(self):
-        return [
-            self._SERVER_PATH,
-            str(settings.DATA_DIR / "whyhc"),
-        ]
-
-    def authenticate(self, request):
-        return bearer_token_authenticate(request)
+    RESOURCE = "whyhc"
 
 
 class ClaimsagentWebMcp(_BaseMcpWrapper):
     """MCP wrapper exposing claimsagent-web working tree via filesystem server."""
 
-    command = "node"
-    _SERVER_PATH = (
-        "/app/node_modules/@modelcontextprotocol"
-        "/server-filesystem/dist/index.js"
-    )
-
-    def get_args(self):
-        return [
-            self._SERVER_PATH,
-            str(settings.DATA_DIR / "claimsagent-web"),
-        ]
-
-    def authenticate(self, request):
-        return bearer_token_authenticate(request)
+    RESOURCE = "claimsagent-web"
 
 
 class CompassMcp(_BaseMcpWrapper):
     """MCP wrapper exposing compass working tree via filesystem server."""
 
-    command = "node"
-    _SERVER_PATH = (
-        "/app/node_modules/@modelcontextprotocol"
-        "/server-filesystem/dist/index.js"
-    )
-
-    def get_args(self):
-        return [
-            self._SERVER_PATH,
-            str(settings.DATA_DIR / "compass"),
-        ]
-
-    def authenticate(self, request):
-        return bearer_token_authenticate(request)
+    RESOURCE = "compass"
 
 
 class PhobosMcp(_BaseMcpWrapper):
     """MCP wrapper exposing phobos working tree via filesystem server."""
 
-    command = "node"
-    _SERVER_PATH = (
-        "/app/node_modules/@modelcontextprotocol"
-        "/server-filesystem/dist/index.js"
-    )
-
-    def get_args(self):
-        return [
-            self._SERVER_PATH,
-            str(settings.DATA_DIR / "phobos"),
-        ]
-
-    def authenticate(self, request):
-        return bearer_token_authenticate(request)
+    RESOURCE = "phobos"

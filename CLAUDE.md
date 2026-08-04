@@ -53,13 +53,20 @@ bearer tokens only (`django-oauth-toolkit`).
 ### Creating an OAuth client for an MCP connector
 
 ```sh
-docker compose exec django python manage.py create_mcp_client --name whyhc-mcp
+docker compose exec django python manage.py create_mcp_client --repo whyhc
 ```
 
 This creates an `authorization-code` grant Application with
 `redirect_uri=https://claude.ai/api/mcp/auth_callback`. Paste the output
 `client_id` and `client_secret` into the MCP connector configuration (e.g.
 Claude for Web).
+
+Create **one client per repo** (`--repo` is one of `whyhc`,
+`claimsagent-web`, `compass`, `phobos`). Each endpoint requires its own OAuth
+scope (`mcp:<repo>`), and a client is bound to exactly one repo's scope by the
+Application name, so a token issued for one repo cannot read another
+(`server/mabxyz/scopes.py`, `server/mabxyz/mcp_auth.py`). The connector does
+not need to request a scope — the client's repo scope is granted by default.
 
 ### How the OAuth flow works
 
