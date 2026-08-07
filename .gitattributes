@@ -1,3 +1,0 @@
-# package-lock.json is pinned via the Dockerfile build step and is not
-# intended to be hand-edited or reviewed in diffs.
-package-lock.json -diff linguist-generated=true
