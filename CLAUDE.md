@@ -1,13 +1,11 @@
 # mabxyz
 
 Django project serving [mediocreatbest.xyz](https://mediocreatbest.xyz).
-Exposes multiple codebases through MCP filesystem servers wrapped behind
-Streamable HTTP with OAuth 2.0.
+OAuth 2.0 infrastructure is in place for future MCP endpoint support.
 
 ## Prerequisites
 
 - Docker Compose (services: postgres, django, caddy)
-- Node.js is baked into the Docker image (needed for `npx` MCP server)
 - `.env` must define: `MABXYZ_SECRET_KEY`, `MABXYZ_DB_NAME`, `MABXYZ_DB_USER`,
   `MABXYZ_DB_PASS`, `MABXYZ_DB_PORT`
 
@@ -58,10 +56,6 @@ bearer tokens only (`django-oauth-toolkit`).
 ## OAuth 2.0 flow
 
 - **Authorization server**: `https://mediocreatbest.xyz/o`
-- **Protected resources**: `https://mediocreatbest.xyz/mcp/whyhc`,
-  `https://mediocreatbest.xyz/mcp/claimsagent-web`,
-  `https://mediocreatbest.xyz/mcp/compass`,
-  `https://mediocreatbest.xyz/mcp/phobos`
 
 | Endpoint                                  | Purpose                               |
 | ----------------------------------------- | ------------------------------------- |
@@ -93,71 +87,15 @@ Claude for Web).
    consent screen → redirect back to the client's `redirect_uri` with a
    `code`.
 4. Client exchanges the code at `/o/token/` for an access token.
-5. Client calls `/mcp/whyhc` with `Authorization: Bearer <token>`.
-
-## Repo checkouts
-
-Each repo lives at `./data/<name>` on the host (not committed — they are
-in `.gitignore`). The `.git` directory is stored _separately_ at
-`./data/<name>.git` (via `git clone --separate-git-dir`) so the filesystem
-MCP servers cannot see git history, config, or objects.
-
-### whyhc
-
-Origin: [visualiz-ai/whyhc](https://github.com/visualiz-ai/whyhc)
-MCP: `https://mediocreatbest.xyz/mcp/whyhc`
-
-```sh
-git clone --separate-git-dir=./data/whyhc.git \
-    git@github.com:visualiz-ai/whyhc.git ./data/whyhc
-rm ./data/whyhc/.git
-./data/whyhc.sh   # pull updates
-```
-
-### claimsagent-web
-
-Origin: [visualiz-ai/claimsagent-web](https://github.com/visualiz-ai/claimsagent-web)
-MCP: `https://mediocreatbest.xyz/mcp/claimsagent-web`
-
-```sh
-git clone --separate-git-dir=./data/claimsagent-web.git \
-    git@github.com:visualiz-ai/claimsagent-web.git ./data/claimsagent-web
-rm ./data/claimsagent-web/.git
-./data/claimsagent-web.sh
-```
-
-### compass
-
-Origin: [seelabutk/compass](https://github.com/seelabutk/compass)
-MCP: `https://mediocreatbest.xyz/mcp/compass`
-
-```sh
-git clone --separate-git-dir=./data/compass.git \
-    git@github.com:seelabutk/compass.git ./data/compass
-rm ./data/compass/.git
-./data/compass.sh
-```
-
-### phobos
-
-Origin: [seelabutk/phobos](https://github.com/seelabutk/phobos)
-MCP: `https://mediocreatbest.xyz/mcp/phobos`
-
-```sh
-git clone --separate-git-dir=./data/phobos.git \
-    git@github.com:seelabutk/phobos.git ./data/phobos
-rm ./data/phobos/.git
-./data/phobos.sh
-```
+5. Client calls the protected resource with `Authorization: Bearer <token>`.
 
 ## Key files
 
-| Path                                                     | Purpose                                                |
-| -------------------------------------------------------- | ------------------------------------------------------ |
-| `server/mabxyz/mcp_wrappers.py`                          | MCP wrapper classes — `StdioMcpWrapper` subclasses     |
-| `server/mabxyz/management/commands/create_mcp_client.py` | Management command for OAuth client creation           |
-| `server/mabxyz/settings.py`                              | `OAUTH2_PROVIDER` dict, `LOGIN_URL`                    |
-| `server/mabxyz/urls.py`                                  | MCP route + oauth2_provider URLs + well-known metadata |
-| `Dockerfile`                                             | Node.js installed for npx, Django on hypercorn         |
-| `compose.yaml`                                           | postgres + django + caddy, `./data:/app/data` volume   |
-| `Caddyfile`                                              | `mediocreatbest.xyz` → `:8000`                         |
+| Path                               | Purpose                                              |
+| ---------------------------------- | ---------------------------------------------------- |
+| `server/mabxyz/settings.py`        | `OAUTH2_PROVIDER` dict, `LOGIN_URL`                  |
+| `server/mabxyz/urls.py`            | oauth2_provider URLs + well-known metadata           |
+| `server/mabxyz/dcr_permissions.py` | Restricted DCR permission class                      |
+| `Dockerfile`                       | Django on hypercorn                                  |
+| `compose.yaml`                     | postgres + django + caddy, `./data:/app/data` volume |
+| `Caddyfile`                        | `mediocreatbest.xyz` → `:8000`                       |

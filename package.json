@@ -1,7 +1,0 @@
-{
-  "name": "mabxyz",
-  "private": true,
-  "dependencies": {
-    "@modelcontextprotocol/server-filesystem": "2026.7.10"
-  }
-}
